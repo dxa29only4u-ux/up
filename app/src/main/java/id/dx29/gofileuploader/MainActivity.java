@@ -1,6 +1,6 @@
 package id.dx29.gofileuploader;
-import android.app.Activity; import android.content.*; import android.net.Uri; import android.os.Bundle; import android.view.View; import android.widget.*; import androidx.work.*; import androidx.lifecycle.Observer; import java.util.UUID; import java.util.concurrent.TimeUnit;
-public class MainActivity extends Activity {
+import androidx.activity.ComponentActivity; import android.content.*; import android.net.Uri; import android.os.Bundle; import android.view.View; import android.widget.*; import androidx.work.*; import androidx.lifecycle.Observer; import java.util.UUID; import java.util.concurrent.TimeUnit;
+public class MainActivity extends ComponentActivity {
  private static final int PICK=101; private Uri file; private TextView name,status,link; private ProgressBar bar; private Button copy;
  public void onCreate(Bundle b){super.onCreate(b);setContentView(R.layout.activity_main); name=findViewById(R.id.fileName);status=findViewById(R.id.progressText);link=findViewById(R.id.resultLink);bar=findViewById(R.id.progress);copy=findViewById(R.id.copyLink);
  findViewById(R.id.saveToken).setOnClickListener(v->{getSharedPreferences("cfg",0).edit().putString("token",((EditText)findViewById(R.id.tokenInput)).getText().toString().trim()).apply();Toast.makeText(this,"Token saved locally",0).show();});
