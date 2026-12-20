@@ -9,6 +9,13 @@ import android.widget.*;
 import androidx.work.*;
 import androidx.lifecycle.Observer;
 import java.util.concurrent.TimeUnit;
+import java.util.ArrayList;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import org.json.JSONArray;
+import org.json.JSONObject;
+import java.net.HttpURLConnection;
+import java.net.URL;
 
 public class MainActivity extends ComponentActivity {
     private static final int PICK = 101;
@@ -18,6 +25,10 @@ public class MainActivity extends ComponentActivity {
     private Button copy;
     private Spinner providerSpinner, regionSpinner;
     private EditText tokenInput;
+    private Spinner buzzLocationSpinner;
+    private TextView buzzLocationHelp;
+    private final ArrayList<String> buzzLocationIds = new ArrayList<>();
+    private final ExecutorService locationExecutor = Executors.newSingleThreadExecutor();
 
     @Override
     public void onCreate(Bundle state) {
@@ -32,12 +43,18 @@ public class MainActivity extends ComponentActivity {
         providerSpinner = findViewById(R.id.providerSpinner);
         regionSpinner = findViewById(R.id.regionSpinner);
         tokenInput = findViewById(R.id.tokenInput);
+        buzzLocationSpinner = findViewById(R.id.buzzLocationSpinner);
+        buzzLocationHelp = findViewById(R.id.buzzLocationHelp);
+        setupBuzzLocations();
 
         providerSpinner.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
             @Override public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
                 boolean gofile = "Gofile".equals(providerSpinner.getSelectedItem().toString());
                 findViewById(R.id.regionLabel).setVisibility(gofile ? View.VISIBLE : View.GONE);
                 regionSpinner.setVisibility(gofile ? View.VISIBLE : View.GONE);
+                findViewById(R.id.buzzLocationLabel).setVisibility(gofile ? View.GONE : View.VISIBLE);
+                buzzLocationSpinner.setVisibility(gofile ? View.GONE : View.VISIBLE);
+                buzzLocationHelp.setVisibility(gofile ? View.GONE : View.VISIBLE);
                 findViewById(R.id.regionHelp).setVisibility(gofile ? View.VISIBLE : View.GONE);
                 tokenInput.setHint(gofile
                     ? "Gofile Account API Token (optional)"
@@ -73,6 +90,61 @@ public class MainActivity extends ComponentActivity {
         });
     }
 
+    private void setupBuzzLocations() {
+        buzzLocationIds.clear();
+        buzzLocationIds.add("");
+        ArrayList<String> initial = new ArrayList<>();
+        initial.add("Automatic (default)");
+        ArrayAdapter<String> adapter = new ArrayAdapter<>(this, android.R.layout.simple_spinner_item, initial);
+        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        buzzLocationSpinner.setAdapter(adapter);
+        buzzLocationHelp.setText("Loading Buzzheavier storage locations…");
+        locationExecutor.execute(() -> {
+            HttpURLConnection connection = null;
+            try {
+                connection = (HttpURLConnection) new URL("https://buzzheavier.com/api/locations").openConnection();
+                connection.setConnectTimeout(15000);
+                connection.setReadTimeout(15000);
+                connection.setRequestProperty("Accept", "application/json");
+                int code = connection.getResponseCode();
+                if (code < 200 || code >= 300) throw new Exception("HTTP " + code);
+                java.io.InputStream stream = connection.getInputStream();
+                java.io.ByteArrayOutputStream bytes = new java.io.ByteArrayOutputStream();
+                byte[] buffer = new byte[4096];
+                int count;
+                while ((count = stream.read(buffer)) != -1) bytes.write(buffer, 0, count);
+                stream.close();
+                JSONArray data = new JSONObject(bytes.toString("UTF-8")).optJSONArray("data");
+                if (data == null) throw new Exception("Invalid response");
+                ArrayList<String> ids = new ArrayList<>();
+                ArrayList<String> labels = new ArrayList<>();
+                ids.add("");
+                labels.add("Automatic (default)");
+                for (int i = 0; i < data.length(); i++) {
+                    JSONObject item = data.optJSONObject(i);
+                    if (item == null) continue;
+                    String id = item.optString("id", "");
+                    String label = item.optString("name", "");
+                    if (!id.isEmpty() && !label.isEmpty()) { ids.add(id); labels.add(label); }
+                }
+                runOnUiThread(() -> {
+                    buzzLocationIds.clear();
+                    buzzLocationIds.addAll(ids);
+                    ArrayAdapter<String> updated = new ArrayAdapter<>(this, android.R.layout.simple_spinner_item, labels);
+                    updated.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+                    buzzLocationSpinner.setAdapter(updated);
+                    String saved = getSharedPreferences("cfg", 0).getString("buzz_location_id", "");
+                    buzzLocationSpinner.setSelection(Math.max(0, buzzLocationIds.indexOf(saved)));
+                    buzzLocationHelp.setText("Asia-Pacific is a useful first test from Indonesia; actual speed depends on routing.");
+                });
+            } catch (Exception e) {
+                runOnUiThread(() -> buzzLocationHelp.setText("Could not load locations. Automatic upload remains available."));
+            } finally {
+                if (connection != null) connection.disconnect();
+            }
+        });
+    }
+
     @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
@@ -84,6 +156,11 @@ public class MainActivity extends ComponentActivity {
             } catch (Exception ignored) {}
             name.setText(file.getLastPathSegment());
         }
+    }
+
+    private String selectedBuzzLocationId() {
+        int p = buzzLocationSpinner.getSelectedItemPosition();
+        return p >= 0 && p < buzzLocationIds.size() ? buzzLocationIds.get(p) : "";
     }
 
     private void upload() {
@@ -98,10 +175,12 @@ public class MainActivity extends ComponentActivity {
         getSharedPreferences("cfg", 0).edit()
             .putString(tokenKey, tokenInput.getText().toString().trim()).apply();
 
+        getSharedPreferences("cfg", 0).edit().putString("buzz_location_id", selectedBuzzLocationId()).apply();
         Data input = new Data.Builder()
             .putString("uri", file.toString())
             .putString("provider", provider)
             .putString("region", region)
+            .putString("locationId", selectedBuzzLocationId())
             .build();
 
         OneTimeWorkRequest request = new OneTimeWorkRequest.Builder(UploadWorker.class)
