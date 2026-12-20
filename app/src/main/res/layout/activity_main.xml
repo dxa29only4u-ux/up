@@ -8,6 +8,9 @@
 <TextView android:id="@+id/fileName" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="No file selected" android:textColor="#FFFFFF"/>
 <TextView android:id="@+id/regionLabel" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Gofile upload region" android:textColor="#FFFFFF"/>
 <Spinner android:id="@+id/regionSpinner" android:layout_width="match_parent" android:layout_height="wrap_content" android:entries="@array/upload_regions"/>
+<TextView android:id="@+id/buzzLocationLabel" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Buzzheavier storage location" android:textColor="#FFFFFF" android:visibility="gone"/>
+<Spinner android:id="@+id/buzzLocationSpinner" android:layout_width="match_parent" android:layout_height="wrap_content" android:visibility="gone"/>
+<TextView android:id="@+id/buzzLocationHelp" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Loading locations…" android:textColor="#999999" android:visibility="gone"/>
 <TextView android:id="@+id/regionHelp" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Try Singapore for Indonesia. Automatic is the default route." android:textColor="#999999"/>
 <Button android:id="@+id/startUpload" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Start upload"/>
 <ProgressBar android:id="@+id/progress" style="?android:attr/progressBarStyleHorizontal" android:layout_width="match_parent" android:layout_height="12dp" android:max="100"/>
