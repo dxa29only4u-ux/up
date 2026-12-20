@@ -84,8 +84,10 @@ public class UploadWorker extends Worker {
                 String safeName = filename.replace("#", "_").replace(";", "_")
                     .replace("|", "_").replace("\\", "_").replace("/", "_");
                 String encodedName = URLEncoder.encode(safeName, "UTF-8").replace("+", "%20");
-                connection = (HttpURLConnection) new URL(
-                    "https://w.buzzheavier.com/" + encodedName).openConnection();
+                String locationId = getInputData().getString("locationId");
+                String uploadUrl = "https://w.buzzheavier.com/" + encodedName;
+                if (locationId != null && !locationId.isEmpty()) uploadUrl += "?locationId=" + URLEncoder.encode(locationId, "UTF-8");
+                connection = (HttpURLConnection) new URL(uploadUrl).openConnection();
                 connection.setRequestMethod("PUT");
                 connection.setDoOutput(true);
                 connection.setConnectTimeout(30000);
