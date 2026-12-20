@@ -1,12 +1,14 @@
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent" android:background="#101411"><LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="22dp">
-<TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="GOFILE UPLOADER" android:textColor="#FFFFFF" android:textStyle="bold" android:textSize="22sp"/>
-<EditText android:id="@+id/tokenInput" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Account API Token (optional)" android:inputType="textPassword" android:textColor="#FFFFFF"/>
-<Button android:id="@+id/saveToken" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Save token"/>
+<TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="UNIVERSAL CLOUD UPLOADER" android:textColor="#FFFFFF" android:textStyle="bold" android:textSize="22sp"/>
+<TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Cloud destination" android:textColor="#FFFFFF"/>
+<Spinner android:id="@+id/providerSpinner" android:layout_width="match_parent" android:layout_height="wrap_content" android:entries="@array/upload_providers"/>
+<EditText android:id="@+id/tokenInput" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Account ID / API Token (optional)" android:inputType="textPassword" android:textColor="#FFFFFF"/>
+<Button android:id="@+id/saveToken" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Save account token"/>
 <Button android:id="@+id/pickFile" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Choose file"/>
 <TextView android:id="@+id/fileName" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="No file selected" android:textColor="#FFFFFF"/>
-<TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Upload region" android:textColor="#FFFFFF"/>
+<TextView android:id="@+id/regionLabel" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Gofile upload region" android:textColor="#FFFFFF"/>
 <Spinner android:id="@+id/regionSpinner" android:layout_width="match_parent" android:layout_height="wrap_content" android:entries="@array/upload_regions"/>
-<TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Try Singapore for Indonesia. Automatic is the default route." android:textColor="#999999"/>
+<TextView android:id="@+id/regionHelp" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Try Singapore for Indonesia. Automatic is the default route." android:textColor="#999999"/>
 <Button android:id="@+id/startUpload" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Start upload"/>
 <ProgressBar android:id="@+id/progress" style="?android:attr/progressBarStyleHorizontal" android:layout_width="match_parent" android:layout_height="12dp" android:max="100"/>
 <TextView android:id="@+id/progressText" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Waiting" android:textColor="#FFFFFF"/>
